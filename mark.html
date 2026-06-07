@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .calculator-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        input[type="number"]:focus {
+            border-color: #4eb885;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4eb885;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #3fa374;
+        }
+        .results {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 2px dashed #eee;
+        }
+        .result-item {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #444;
+        }
+        .result-item span {
+            font-weight: bold;
+            color: #111;
+        }
+        .status-pass {
+            color: #2e7d32 !important;
+            font-weight: bold;
+        }
+        .status-fail {
+            color: #c62828 !important;
+            font-weight: bold;
+        }
+        .error-msg {
+            color: #d32f2f;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-container">
+    <h2>Student Grade Calculator</h2>
+    
+    <div class="input-group">
+        <label for="sub1">Subject 1:</label>
+        <input type="number" id="sub1" placeholder="Enter marks (0-100)">
+        <div class="error-msg" id="error-sub1">Please enter a valid score between 0 and 100.</div>
+    </div>
+
+    <div class="input-group">
+        <label for="sub2">Subject 2:</label>
+        <input type="number" id="sub2" placeholder="Enter marks (0-100)">
+        <div class="error-msg" id="error-sub2">Please enter a valid score between 0 and 100.</div>
+    </div>
+
+    <div class="input-group">
+        <label for="sub3">Subject 3:</label>
+        <input type="number" id="sub3" placeholder="Enter marks (0-100)">
+        <div class="error-msg" id="error-sub3">Please enter a valid score between 0 and 100.</div>
+    </div>
+
+    <div class="input-group">
+        <label for="sub4">Subject 4:</label>
+        <input type="number" id="sub4" placeholder="Enter marks (0-100)">
+        <div class="error-msg" id="error-sub4">Please enter a valid score between 0 and 100.</div>
+    </div>
+
+    <div class="input-group">
+        <label for="sub5">Subject 5:</label>
+        <input type="number" id="sub5" placeholder="Enter marks (0-100)">
+        <div class="error-msg" id="error-sub5">Please enter a valid score between 0 and 100.</div>
+    </div>
+
+    <button id="calculateBtn">Calculate Grade</button>
+
+    <div class="results" id="resultsPanel" style="display: none;">
+        <div class="result-item">Total Marks: <span id="resTotal">0</span> / 500</div>
+        <div class="result-item">Percentage: <span id="resPercentage">0%</span></div>
+        <div class="result-item">Grade: <span id="resGrade">-</span></div>
+        <div class="result-item">Status: <span id="resStatus">-</span></div>
+    </div>
+</div>
+
+<script>
+    // 1. Setup Event Listener for the button click
+    document.getElementById("calculateBtn").addEventListener("click", calculateGrade);
+
+    function calculateGrade() {
+        // Fetch values from input fields
+        const s1 = document.getElementById("sub1").value;
+        const s2 = document.getElementById("sub2").value;
+        const s3 = document.getElementById("sub3").value;
+        const s4 = document.getElementById("sub4").value;
+        const s5 = document.getElementById("sub5").value;
+
+        const subjects = [
+            { val: s1, errorId: "error-sub1" },
+            { val: s2, errorId: "error-sub2" },
+            { val: s3, errorId: "error-sub3" },
+            { val: s4, errorId: "error-sub4" },
+            { val: s5, errorId: "error-sub5" }
+        ];
+
+        let isValid = true;
+        let parsedMarks = [];
+
+        // 2. Bonus: Subject-wise Validation loop
+        subjects.forEach(subject => {
+            const errorElement = document.getElementById(subject.errorId);
+            const mark = parseFloat(subject.val);
+
+            // Check if blank, less than 0, greater than 100, or not a number
+            if (subject.val === "" || isNaN(mark) || mark < 0 || mark > 100) {
+                errorElement.style.display = "block";
+                isValid = false;
+            } else {
+                errorElement.style.display = "none";
+                parsedMarks.push(mark);
+            }
+        });
+
+        // Hide results panel if validation fails
+        const resultsPanel = document.getElementById("resultsPanel");
+        if (!isValid) {
+            resultsPanel.style.display = "none";
+            return; 
+        }
+
+        // 3. Core Calculations (Variables & Operators)
+        const totalMarks = parsedMarks.reduce((sum, mark) => sum + mark, 0);
+        const percentage = totalMarks / 5; // equivalent to (totalMarks / 500) * 100
+
+        // 4. Determine Grade & Pass/Fail Status (Conditional Statements)
+        let grade = "";
+        if (percentage >= 90) {
+            grade = "A";
+        } else if (percentage >= 80) {
+            grade = "B";
+        } else if (percentage >= 70) {
+            grade = "C";
+        } else if (percentage >= 60) {
+            grade = "D";
+        } else {
+            grade = "F";
+        }
+
+        // Bonus: Pass/Fail status (Assume 60% or higher is a overall Pass, customized to match F grade)
+        let statusText = "";
+        let statusClass = "";
+        if (grade === "F") {
+            statusText = "FAIL";
+            statusClass = "status-fail";
+        } else {
+            statusText = "PASS";
+            statusClass = "status-pass";
+        }
+
+        // 5. Displaying outputs to the DOM
+        document.getElementById("resTotal").innerText = totalMarks.toFixed(1);
+        document.getElementById("resPercentage").innerText = percentage.toFixed(2) + "%";
+        document.getElementById("resGrade").innerText = grade;
+        
+        const statusSpan = document.getElementById("resStatus");
+        statusSpan.innerText = statusText;
+        statusSpan.className = statusClass; // Dynamically applies green or red colors
+
+        // Reveal the hidden results block smoothly
+        resultsPanel.style.display = "block";
+    }
+</script>
+
+</body>
+</html>
